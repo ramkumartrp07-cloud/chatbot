@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block title %}Daily Challenges - SpeakSmart{% endblock %}
+{% block heading %}Daily Challenges{% endblock %}
+{% block subheading %}Small daily actions create big progress{% endblock %}
+{% block content %}<div class="challenge-grid" id="challengeGrid"></div>{% endblock %}
+{% block scripts %}<script>
+async function loadChallenges(){const d=await SpeakSmart.api('/api/challenges');document.getElementById('challengeGrid').innerHTML=d.map(c=>`<div class="challenge-card ${c.completed?'done':''}"><i class="fa-solid ${c.completed?'fa-circle-check':'fa-bolt'}"></i><h3>${SpeakSmart.escape(c.title)}</h3><p>${c.completed?'Completed today':'Pending'}</p>${c.completed?'':`<button class="btn btn-outline-primary" onclick="complete('${c.key}')">Mark complete</button>`}</div>`).join('');}async function complete(k){await SpeakSmart.api('/api/challenge-complete',{key:k});SpeakSmart.toast('Challenge completed');loadChallenges();}loadChallenges();
+</script>{% endblock %}

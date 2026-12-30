@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Vocabulary Builder - SpeakSmart{% endblock %}
+{% block heading %}Vocabulary Builder{% endblock %}
+{% block subheading %}Learn useful words and save your personal list{% endblock %}
+{% block content %}
+<div class="tool-grid">
+  <div class="card-panel"><label class="form-label">Enter a word</label><input id="wordInput" class="form-control" placeholder="confident"><button class="btn btn-primary-gradient mt-3" id="wordButton">Learn word</button></div>
+  <div class="card-panel result-panel" id="wordResult"><div class="empty-state"><i class="fa-solid fa-book-open"></i><p>Your word lesson will appear here.</p></div></div>
+</div>
+<div class="card-panel mt-4" id="wordOfDay"><h3><i class="fa-solid fa-calendar-day"></i> Word of the day</h3><div id="wordOfDayContent"><div class="loader"></div></div></div>
+<div class="card-panel mt-4"><h3>My saved words</h3><div id="savedWords" class="word-list"></div></div>
+{% endblock %}
+{% block scripts %}<script>
+async function loadWords(){const d=await SpeakSmart.api('/api/words');document.getElementById('savedWords').innerHTML=d.map(w=>`<span class="word-chip">${SpeakSmart.escape(w.word)}</span>`).join('')||'No saved words yet.';}
+document.getElementById('wordButton').onclick=async()=>{const w=document.getElementById('wordInput').value,r=document.getElementById('wordResult');r.innerHTML='<div class="loader"></div>';try{const d=await SpeakSmart.api('/api/vocabulary',{word:w,level:SpeakSmart.level});r.innerHTML=`<h3>${SpeakSmart.escape(d.word||w)}</h3><p><b>Meaning:</b> ${SpeakSmart.escape(d.meaning||'')}</p><p><b>Tamil:</b> ${SpeakSmart.escape(d.tamil_meaning||'Not requested')}</p><p><b>Example:</b> ${SpeakSmart.escape(d.example_sentence||'')}</p><p><b>Synonyms:</b> ${(d.synonyms||[]).join(', ')}</p><p><b>Antonyms:</b> ${(d.antonyms||[]).join(', ')}</p><p><b>Difficulty:</b> ${SpeakSmart.escape(d.difficulty||'')}</p><button class="btn btn-outline-primary" id="saveWord">Save word</button>`;document.getElementById('saveWord').onclick=async()=>{await SpeakSmart.api('/api/save-word',d);SpeakSmart.toast('Word saved');loadWords();};}catch(e){r.innerHTML=`<p class="text-danger">${SpeakSmart.escape(e.message)}</p>`;}};
+loadWords();
+const dailyWords=['confident','curious','patient','fluent','perspective','resourceful','thoughtful','reliable'];
+const daily=dailyWords[new Date().getDate()%dailyWords.length];
+SpeakSmart.api('/api/vocabulary',{word:daily,level:SpeakSmart.level}).then(d=>{document.getElementById('wordOfDayContent').innerHTML=`<h4>${SpeakSmart.escape(d.word||daily)}</h4><p>${SpeakSmart.escape(d.meaning||'')}</p><p><b>Example:</b> ${SpeakSmart.escape(d.example_sentence||'')}</p><p><b>Tamil:</b> ${SpeakSmart.escape(d.tamil_meaning||'')}</p>`;}).catch(e=>document.getElementById('wordOfDayContent').textContent=e.message);
+</script>{% endblock %}

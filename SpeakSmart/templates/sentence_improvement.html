@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Sentence Improvement - SpeakSmart{% endblock %}
+{% block heading %}Sentence Improvement{% endblock %}
+{% block subheading %}Turn simple sentences into clear, natural English{% endblock %}
+{% block content %}
+<div class="tool-grid"><div class="card-panel"><label class="form-label">Enter your sentence</label><textarea id="sentenceInput" class="form-control" rows="5"></textarea><button class="btn btn-primary-gradient mt-3" id="improveButton">Improve sentence</button></div><div class="card-panel result-panel" id="improveResult"><div class="empty-state"><i class="fa-solid fa-wand-magic-sparkles"></i><p>Improved versions will appear here.</p></div></div></div>
+{% endblock %}
+{% block scripts %}<script>
+document.getElementById('improveButton').onclick=async()=>{const s=document.getElementById('sentenceInput').value,r=document.getElementById('improveResult');r.innerHTML='<div class="loader"></div>';try{const d=await SpeakSmart.api('/api/improve-sentence',{sentence:s});r.innerHTML=`<p><b>Original:</b> ${SpeakSmart.escape(d.original_sentence||s)}</p><p><b>Corrected:</b> ${SpeakSmart.escape(d.corrected_sentence||'')}</p><p><b>Natural:</b> ${SpeakSmart.escape(d.natural_sentence||'')}</p><p><b>Professional:</b> ${SpeakSmart.escape(d.professional_sentence||'')}</p><p><b>Explanation:</b> ${SpeakSmart.escape(d.explanation||'')}</p>`;}catch(e){r.innerHTML=`<p class="text-danger">${SpeakSmart.escape(e.message)}</p>`;}};
+</script>{% endblock %}

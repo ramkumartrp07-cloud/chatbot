@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Grammar Correction - SpeakSmart{% endblock %}
+{% block heading %}Grammar Correction{% endblock %}
+{% block subheading %}Understand mistakes and learn the rule{% endblock %}
+{% block content %}
+<div class="tool-grid">
+  <div class="card-panel"><label class="form-label">Enter a sentence</label><textarea id="grammarInput" class="form-control" rows="5" placeholder="She go to school everyday."></textarea><button class="btn btn-primary-gradient mt-3" id="grammarButton">Analyse sentence</button></div>
+  <div class="card-panel result-panel" id="grammarResult"><div class="empty-state"><i class="fa-solid fa-spell-check"></i><p>Your grammar feedback will appear here.</p></div></div>
+</div>
+{% endblock %}
+{% block scripts %}<script>
+document.getElementById('grammarButton').onclick=async()=>{const s=document.getElementById('grammarInput').value;const r=document.getElementById('grammarResult');r.innerHTML='<div class="loader"></div>';try{const d=await SpeakSmart.api('/api/grammar',{sentence:s,level:SpeakSmart.level});r.innerHTML=`<h3>${d.is_correct?'Correct!':'Correction'}</h3><p><b>Original:</b> ${SpeakSmart.escape(d.original_sentence||s)}</p><p><b>Corrected:</b> ${SpeakSmart.escape(d.corrected_sentence||s)}</p><p><b>Explanation:</b> ${SpeakSmart.escape(d.explanation||'')}</p><p><b>Rule:</b> ${SpeakSmart.escape(d.grammar_rule||'')}</p><p><b>Example:</b> ${SpeakSmart.escape(d.another_example||'')}</p>`;}catch(e){r.innerHTML=`<p class="text-danger">${SpeakSmart.escape(e.message)}</p>`;}};
+</script>{% endblock %}

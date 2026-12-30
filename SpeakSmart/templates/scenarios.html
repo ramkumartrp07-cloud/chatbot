@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Conversation Scenarios - SpeakSmart{% endblock %}
+{% block heading %}Conversation Scenarios{% endblock %}
+{% block subheading %}Practise real-life English role-play{% endblock %}
+{% block content %}
+<div class="scenario-grid">
+{% for s in ['Introducing yourself','Talking with friends','Job interviews','College conversations','Shopping','Travelling','Ordering food at a restaurant','Talking with strangers','Workplace communication','Group discussions'] %}
+<button class="scenario-card" data-scenario="{{s}}"><i class="fa-solid fa-comments"></i><strong>{{s}}</strong><span>Start role-play</span></button>
+{% endfor %}
+</div>
+<div class="card-panel scenario-chat mt-4" id="scenarioChat" hidden><h3 id="scenarioTitle"></h3><div id="scenarioMessages" class="chat-messages"></div><div class="chat-input-row"><input id="scenarioInput" class="form-control" placeholder="Your response..."><button class="send-btn" id="scenarioSend"><i class="fa-solid fa-paper-plane"></i></button></div></div>
+{% endblock %}
+{% block scripts %}<script>
+let scenario='';document.querySelectorAll('.scenario-card').forEach(b=>b.onclick=()=>{scenario=b.dataset.scenario;document.getElementById('scenarioTitle').textContent=scenario;document.getElementById('scenarioChat').hidden=false;document.getElementById('scenarioMessages').innerHTML='<div class="message ai"><div class="bubble">Let’s practise '+SpeakSmart.escape(scenario)+'. You start!</div></div>';});document.getElementById('scenarioSend').onclick=async()=>{const i=document.getElementById('scenarioInput'),m=document.getElementById('scenarioMessages'),s=i.value;if(!s)return;m.insertAdjacentHTML('beforeend','<div class="message student"><div class="bubble">'+SpeakSmart.escape(s)+'</div></div>');i.value='';try{const d=await SpeakSmart.api('/api/conversation',{message:s,scenario,level:SpeakSmart.level,session_id:'scenario-'+scenario});let extra=d.grammar_correction?'<details><summary>Grammar feedback</summary>'+SpeakSmart.escape(d.corrected_sentence||'')+' — '+SpeakSmart.escape(d.explanation||'')+'</details>':'';m.insertAdjacentHTML('beforeend','<div class="message ai"><div class="bubble">'+SpeakSmart.escape(d.response||'')+extra+'</div></div>');}catch(e){SpeakSmart.toast(e.message,'danger');}};
+</script>{% endblock %}

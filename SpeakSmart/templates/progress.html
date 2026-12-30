@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block title %}My Progress - SpeakSmart{% endblock %}
+{% block heading %}My Progress{% endblock %}
+{% block subheading %}See how far your English has come{% endblock %}
+{% block content %}<div class="row g-4" id="progressStats"></div><div class="card-panel mt-4"><h3>Practice completion</h3><div class="progress"><div class="progress-bar" id="completionBar" style="width:0"></div></div><p id="completionText"></p></div>{% endblock %}
+{% block scripts %}<script>
+SpeakSmart.api('/api/progress').then(d=>{document.getElementById('progressStats').innerHTML=[['Conversations',d.total_conversations,'fa-comments'],['Messages',d.total_messages,'fa-paper-plane'],['Grammar mistakes',d.grammar_mistakes,'fa-spell-check'],['Words learned',d.vocabulary_words,'fa-book'],['Streak',d.streak,'fa-fire'],['Level',d.english_level,'fa-graduation-cap']].map(x=>`<div class="col-md-4"><div class="stat-card"><i class="fa-solid ${x[2]}"></i><strong>${x[1]}</strong><span>${x[0]}</span></div></div>`).join('');document.getElementById('completionBar').style.width=d.completion_percent+'%';document.getElementById('completionText').textContent=d.completion_percent+'% of the 100-message practice goal';});
+</script>{% endblock %}

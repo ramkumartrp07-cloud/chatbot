@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Dashboard - SpeakSmart{% endblock %}
+{% block heading %}Learning Dashboard{% endblock %}
+{% block subheading %}Your English practice overview{% endblock %}
+{% block content %}
+<div class="row g-4" id="statsRow"></div>
+<div class="row g-4 mt-2">
+  <div class="col-lg-8"><div class="card-panel"><h3>Continue learning</h3><p>Pick up where you left off.</p><a href="/chat" class="btn btn-primary-gradient">Start AI conversation</a></div></div>
+  <div class="col-lg-4"><div class="card-panel"><h3>Daily streak</h3><div class="streak-number" id="streakNumber">0</div><p>days of practice</p></div></div>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>{% endblock %}
